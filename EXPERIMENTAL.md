@@ -44,9 +44,20 @@ and restores the original scan direction after each calculation.
 - Nominal unpenetrated height: 0.125 in, assuming percentage refers to wall thickness.
 - Before repair: sound path 1.109 in, displayed depth 0.112 in, displayed leg 2.
 - After repair: geometry reflection at 1.658 in.
-- The optional dashed LOP marker on the illustrative 1/4-in preset assumes a centered,
-  root-connected flaw oriented along the corner bisector. The exact location and orientation
-  have not been verified. It is an overlay, not a reflecting boundary in either solver.
+- Physical reflector toggle: before repair inserts a centered, root-connected open
+  notch in the illustrative 1/4-in profile; after repair restores the original solid.
+  The notch is 0.125 in deep along the corner bisector, with an assumed 0.027-in
+  opening so the coarse wave grid can represent it. The true opening, orientation,
+  root surface and location are not verified. Both engines consume the same polygon:
+  specular rays intersect the notch faces; the wave solver removes solid cells.
+- The highlighted modeled ray hit is independent of the measured 1.109-in plot.
+  Default duration is 32 us to allow more time for possible pulse-echo returns.
+  Compare identical probe settings with the defect on/off. Receiver traces are
+  individually normalized for display; visual amplitude comparisons are not calibrated.
+- Automated regression tests sweep offsets to demonstrate hit and miss cases and
+  verify that changing the solid geometry changes computed receiver samples.
+  This is a numerical interaction test, not agreement with a measured A-scan.
+- Photo-derived geometry does not yet support physical LOP placement; use the preset.
 
 ## Limitations
 

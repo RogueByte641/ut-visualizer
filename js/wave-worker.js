@@ -14,6 +14,7 @@ function run(m){
  const vx=new Float32Array(N),vy=new Float32Array(N),xx=new Float32Array(N),yy=new Float32Array(N),xy=new Float32Array(N),damp=new Float32Array(N);
  const mu=cs*cs,lambda=cp*cp-2*mu,k=dt/dx;
  for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){let q=j*nx+i;mask[q]=inside(x0+i*dx,y0+j*dx,poly)?1:0;let e=Math.min(i,nx-1-i,j,ny-1-j);damp[q]=e<15?Math.exp(-.055*((15-e)/15)**2):1;}
+ let solidCells=0;for(const cell of mask)solidCells+=cell;
  for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){let q=j*nx+i;mx[q]=mask[q]||mask[q+1];my[q]=mask[q]||mask[q+nx];ms[q]=mask[q]&&mask[q+1]&&mask[q+nx]&&mask[q+nx+1];}
  // Phased tangential/normal body forces inside the entry face. Aperture is a
  // nominal in-steel effective 2D width, not a modeled physical wedge.
@@ -39,6 +40,6 @@ function run(m){
   if(t%interval===0||t===steps-1){let frame=new Float32Array(fw*fh);for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){let q=Math.min(ny-1,j*stride)*nx+Math.min(nx-1,i*stride),v=mask[q]?Math.hypot(vx[q],vy[q]):0;frame[j*fw+i]=v;max=Math.max(max,v);}frames.push(frame);postMessage({type:'progress',percent:Math.round(100*(t+1)/steps)});}
  }
  const surface=new Uint8Array(fw*fh);for(let j=0;j<fh;j++)for(let i=0;i<fw;i++)surface[j*fw+i]=mask[Math.min(ny-1,j*stride)*nx+Math.min(nx-1,i*stride)];
- postMessage({type:'done',frames,fw,fh,surface,max,receiver,times,dt,dx,nx,ny,steps,interval,pulseCenter,delay0,bounds:[x0,x0+nx*dx,y0,y0+ny*dx]},[...frames.map(f=>f.buffer),surface.buffer,receiver.buffer,times.buffer]);
+ postMessage({type:'done',frames,fw,fh,surface,max,receiver,times,dt,dx,nx,ny,solidCells,steps,interval,pulseCenter,delay0,bounds:[x0,x0+nx*dx,y0,y0+ny*dx]},[...frames.map(f=>f.buffer),surface.buffer,receiver.buffer,times.buffer]);
 }
 onmessage=e=>{try{run(e.data)}catch(err){postMessage({type:'error',message:String(err.message||err)})}};

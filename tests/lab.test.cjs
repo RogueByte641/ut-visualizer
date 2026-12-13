@@ -22,6 +22,26 @@ const r=core.ray(p,'left',1.3,69.5,4,1.109,engine),messages=[];
 const handler=new Function('postMessage','let onmessage;'+read('js/wave-worker.js')+'\nreturn onmessage;')(m=>{if(m.type!=='progress')messages.push(m);});
 handler({data:{poly:r.poly,origin:r.origin,angle:69.5,dx:.009,time:16}});
 const d=messages.at(-1);assert.equal(d.type,'done',d.message);assert(d.max>0&&Number.isFinite(d.max));assert(d.receiver.every(Number.isFinite));assert(d.frames.every(f=>f.every(Number.isFinite)));assert(d.frames.length>1);assert.equal(d.surface.length,d.fw*d.fh);
+// Defect on/off must use the same outer profile and genuinely modify the solid.
+const intact=core.ray(p,'left',1.3,69.5,4,1.109,engine,false),flawed=core.ray(p,'left',1.3,69.5,4,1.109,engine,true);
+assert(flawed.defect);assert.equal(flawed.defect.height,.125);assert.equal(flawed.defect.width,.027);
+assert.equal(intact.defect,null);assert(core.inside(flawed.defect.root.map((v,i)=>(v+flawed.defect.tip[i])/2),intact.poly));
+assert(!core.inside(flawed.defect.root.map((v,i)=>(v+flawed.defect.tip[i])/2),flawed.poly));
+assert.throws(()=>core.ray(core.preset(.5),'left',1.3,69.5,4,1.109,engine,true));
+assert.throws(()=>core.ray(photo,'left',1.3,69.5,4,1.109,engine,true));
+let hitCount=0,missCount=0,example=null;
+for(const side of ['left','right'])for(let j=0;j<=60;j++){
+ const offset=.75+j*.015;
+ const clean=core.ray(p,side,offset,69.5,4,1.109,engine,false),cut=core.ray(p,side,offset,69.5,4,1.109,engine,true);
+ if(cut.defectHits.length){hitCount++;assert(Math.abs(clean.trace.total-cut.trace.total)>1e-6||clean.trace.segments.length!==cut.trace.segments.length);if(!example)example={offset,hit:cut.defectHits[0]};}
+ else missCount++;
+}
+assert(hitCount>0&&missCount>0);assert.equal(engine.state.side,-1);
+function simulate(q){messages.length=0;handler({data:{poly:q.poly,origin:q.origin,angle:69.5,dx:.009,time:32}});const z=messages.at(-1);assert.equal(z.type,'done',z.message);assert(z.receiver.every(Number.isFinite));return z;}
+const cleanWave=simulate(intact),cutWave=simulate(flawed);
+assert.equal(cleanWave.nx,cutWave.nx);assert.equal(cleanWave.ny,cutWave.ny);assert.equal(cleanWave.steps,cutWave.steps);assert(cleanWave.solidCells>cutWave.solidCells);
+let delta=0;for(let j=0;j<cleanWave.receiver.length;j++)delta=Math.max(delta,Math.abs(cleanWave.receiver[j]-cutWave.receiver[j]));assert(delta>1e-9);
+console.log('PASS physical LOP:',{hitCount,missCount,example,removedCells:cleanWave.solidCells-cutWave.solidCells,receiverMaxDifference:delta,steps:cleanWave.steps});
 for(const p of ['js/lab.js','js/vision-worker.js','sw.js'])new Function(read(p));
 console.log('PASS:',count,'ray cases, synthetic calibrated contour, invalid inputs, wave worker and JS parsing.');
 console.log({nx:d.nx,ny:d.ny,steps:d.steps,frames:d.frames.length,max:d.max});

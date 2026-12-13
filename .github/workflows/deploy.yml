@@ -1,0 +1,115 @@
+name: Deploy stable and experimental UT Visualizer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ut-visualizer-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out stable
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: stable-src
+          persist-credentials: false
+      - name: Check out experimental
+        uses: actions/checkout@v6
+        with:
+          ref: experimental/v2
+          path: experimental-src
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Assemble and isolate both websites
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+
+          out = Path("site")
+          files = ("index.html", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png")
+          asset_dirs = ("assets", "vision", "models", "physics", "geometry", "vendor", "js", "css", "wasm")
+          for source, target in ((Path("stable-src"), out), (Path("experimental-src"), out / "experimental")):
+              target.mkdir(parents=True, exist_ok=True)
+              for name in files:
+                  shutil.copy2(source / name, target / name)
+              for name in asset_dirs:
+                  if (source / name).is_dir():
+                      shutil.copytree(source / name, target / name, dirs_exist_ok=True)
+
+          def replace_required(text, old, new):
+              if old not in text:
+                  raise ValueError(f"Deployment isolation marker missing: {old}")
+              return text.replace(old, new)
+
+          exp = out / "experimental"
+          index = exp / "index.html"
+          html = index.read_text()
+          for old, new in (
+              ("ut-current-v1", "ut-experimental-current-v1"),
+              ("ut-presets-v1", "ut-experimental-presets-v1"),
+              ("<title>UT Visualizer</title>", "<title>UT Experimental</title>"),
+              ("<h1>UT Visualizer</h1>", "<h1>UT Experimental</h1>"),
+          ):
+              html = replace_required(html, old, new)
+          index.write_text(html)
+
+          manifest = exp / "manifest.webmanifest"
+          data = json.loads(manifest.read_text())
+          data.update(name="UT Visualizer Experimental", short_name="UT Experimental",
+                      id="./", start_url="./", scope="./")
+          manifest.write_text(json.dumps(data, indent=2) + "\n")
+
+          # The stable worker has a broader scope. Never let it intercept
+          # experimental navigation or assets, including the no-slash URL.
+          stable_guard = """const requestPath = new URL(event.request.url).pathname;
+          const experimentalPath = new URL('experimental/', self.registration.scope).pathname;
+          if(requestPath === experimentalPath.slice(0, -1) || requestPath.startsWith(experimentalPath)) return;"""
+          marker = "self.addEventListener('fetch',event=>{"
+          for target in (out, exp):
+              worker = target / "sw.js"
+              code = worker.read_text()
+              if target == out:
+                  code = replace_required(code, marker, marker + stable_guard)
+              else:
+                  code = replace_required(code, "ut-visualizer-", "ut-experimental-")
+              # Search only this worker's cache, not all caches on the origin.
+              code = replace_required(code, "await caches.match(event.request)", "await (await caches.open(CACHE)).match(event.request)")
+              code = replace_required(code, "await caches.match('./index.html')", "await (await caches.open(CACHE)).match('./index.html')")
+              worker.write_text(code)
+
+          for name in files:
+              assert (out / name).is_file() and (exp / name).is_file()
+          assert (out / "index.html").read_bytes() == Path("stable-src/index.html").read_bytes()
+          assert "ut-experimental-current-v1" in index.read_text()
+          assert "ut-experimental-" in (exp / "sw.js").read_text()
+          (out / ".nojekyll").touch()
+          print("Stable and experimental sites assembled.")
+          PY
+          node --check site/sw.js
+          node --check site/experimental/sw.js
+      - name: Upload combined website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Publish both websites
+        id: deployment
+        uses: actions/deploy-pages@v4

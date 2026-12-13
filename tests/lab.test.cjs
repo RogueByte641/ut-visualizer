@@ -14,6 +14,9 @@ for(const t of [.1875,.25,.3125,.375,.4375,.5,.5625,.625,.75])for(const angle of
 }
 const p=core.preset(.25),pixels=q=>[q[0]*200+2000,q[1]*200+300],photo=core.measured(p.outer.map(pixels),p.inner.map(pixels),1/200);
 assert(Math.abs(core.frame(photo,'left').angle-150)<1e-6);
+for(const side of ['left','right']){const marker=core.lopReference(p,side);assert(marker);assert.equal(marker.height,.125);assert(Math.abs(Math.hypot(marker.root[0]-marker.tip[0],marker.root[1]-marker.tip[1])-.125)<1e-9);}
+assert.equal(core.lopReference(core.preset(.5),'left'),null);assert.equal(core.lopReference(photo,'left'),null);
+assert.equal(core.lopCase.soundPathIn,1.109);assert.equal(core.lopCase.penetrationFraction,.5);
 assert.throws(()=>core.measured(p.outer,p.inner,0));assert.throws(()=>core.entry(core.frame(p,'left'),20));
 const r=core.ray(p,'left',1.3,69.5,4,1.109,engine),messages=[];
 const handler=new Function('postMessage','let onmessage;'+read('js/wave-worker.js')+'\nreturn onmessage;')(m=>{if(m.type!=='progress')messages.push(m);});

@@ -38,6 +38,16 @@ and restores the original scan direction after each calculation.
   for evaluating the shared geometry and mobile workflow.
 - tests/lab.test.cjs: dependency-free numerical regression checks; run with Node.
 
+## Field reference LS-003
+
+- Nominal wall: 0.250 in; field-reported penetration: 50%.
+- Nominal unpenetrated height: 0.125 in, assuming percentage refers to wall thickness.
+- Before repair: sound path 1.109 in, displayed depth 0.112 in, displayed leg 2.
+- After repair: geometry reflection at 1.658 in.
+- The optional dashed LOP marker on the illustrative 1/4-in preset assumes a centered,
+  root-connected flaw oriented along the corner bisector. The exact location and orientation
+  have not been verified. It is an overlay, not a reflecting boundary in either solver.
+
 ## Limitations
 
 The 150-degree illustrative corner, cap and root dimensions are assumed; they

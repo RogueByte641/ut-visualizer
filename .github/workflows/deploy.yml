@@ -28,6 +28,11 @@ jobs:
           ref: main
           path: stable-src
           persist-credentials: false
+      - name: Verify stable calculations, records and offline assets
+        working-directory: stable-src
+        run: |
+          node tools/version.cjs
+          node --test tests/*.test.cjs
       - name: Check out experimental
         uses: actions/checkout@v6
         with:

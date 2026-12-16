@@ -1,0 +1,590 @@
+/* The same control rail serves small phones and the wider plotting workspace. */
+.controlStack {
+  --control-pad: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  container: scan-rail / inline-size;
+}
+
+.controlStack .icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.controlStack .scan-heading,
+.controlStack .scan-heading h2,
+.controlStack .scan-label,
+.controlStack .scan-segments {
+  display: flex;
+  align-items: center;
+}
+
+.controlStack .scan-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 5px var(--control-pad);
+  border-bottom: 1px solid var(--line);
+}
+
+#holdSetup {
+  min-height: 44px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 9px;
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent-ink);
+}
+#holdSetup .icon { height: 16px; width: 16px; color: inherit }
+#holdSetup[aria-pressed=true], #holdSetup:hover, #holdNote { background: var(--accent-soft); color: var(--accent-ink) }
+#holdNote { padding: 10px var(--control-pad); font-weight: 500; font-size: 14px; line-height: 1.45 }
+.inline-undo { margin: 6px 0; justify-self: start }
+.transfer-intro { border-top: 1px solid var(--line); margin-top: 5px; padding-top: 16px; font-size: 14px }
+.transfer-intro p { margin-top: 6px }
+#jumpPlot { display: none }
+@media screen and (max-width: 880px) {
+  #jumpPlot {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px var(--control-pad);
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #miniResult { color: var(--ink); font-variant-numeric: tabular-nums; text-align: left; overflow-wrap: anywhere }
+  #jumpPlot > span:last-child { display: inline-flex; flex: none; align-items: center; gap: 5px }
+  #jumpPlot .icon { width: 15px; height: 15px }
+}
+
+.controlStack .scan-heading h2 {
+  gap: 9px;
+  margin: 0;
+  scroll-margin-block-start: 20px;
+}
+
+.controlStack .scan-heading .icon,
+.controlStack summary .icon {
+  color: var(--accent);
+}
+
+.controlStack .scan-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controlStack .scan-switch input {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 23px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--muted);
+  cursor: pointer;
+}
+
+.controlStack .scan-switch input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px #08173040;
+}
+
+.controlStack .scan-switch input:checked {
+  background: var(--accent);
+}
+
+.controlStack .scan-switch input:checked::before {
+  left: 20px;
+}
+
+.controlStack .scan-body {
+  padding: 15px var(--control-pad) var(--control-pad);
+}
+
+.controlStack .scan-label {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.controlStack .scan-label > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.controlStack .quantity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}
+
+.controlStack .quantity > input {
+  grid-area: 1 / 1 / 2 / -1;
+  padding-inline-end: 40px;
+}
+
+.controlStack .quantity > [data-units],
+.controlStack .quantity > .symbol {
+  grid-area: 1 / 2;
+  padding-right: 12px;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.controlStack .quantity > .symbol {
+  font-size: 18px;
+}
+
+.controlStack .quantity > .field-error {
+  grid-column: 1 / -1;
+}
+
+.controlStack input[type="number"] {
+  appearance: textfield;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controlStack input::-webkit-inner-spin-button,
+.controlStack input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.controlStack input:not([type="checkbox"]),
+.controlStack select {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+
+.controlStack .nudge {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: start;
+  gap: 8px;
+}
+
+.controlStack .nudge button {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0;
+  background-color: var(--subtle);
+  color: var(--accent-ink);
+}
+
+.controlStack .nudge .icon {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.2;
+}
+
+.controlStack .nudge .quantity {
+  container-type: inline-size;
+}
+
+.controlStack .nudge input {
+  min-height: 46px;
+  padding-block: 6px;
+  padding-inline: 26px 30px;
+  text-align: center;
+  font: 650 21px/1.25 var(--mono);
+  /* Preserve room for 12 characters after an in/mm conversion. */
+  font-size: clamp(16px, (100cqi - 60px) / 7, 21px);
+  letter-spacing: -0.03em;
+}
+
+.controlStack .nudge [data-units] {
+  padding-right: 6px;
+}
+
+.controlStack .scan-measurement > input[type="range"] {
+  display: block;
+  padding: 0;
+  height: 44px;
+  border: 0;
+  accent-color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Keep native keyboard and touch behavior, including the 44px tap area. */
+@media (forced-colors: none) {
+  .controlStack .scan-measurement > input[type="range"] {
+    appearance: none;
+    --track: linear-gradient(to right, var(--accent) var(--progress, 0%), var(--strong-line) var(--progress, 0%));
+    --thumb-ring: 0 0 0 1px var(--accent), 0 2px 4px #0417342b;
+  }
+
+  .controlStack input[type="range"]::-webkit-slider-runnable-track {
+    background: var(--track);
+    height: 5px;
+    border-radius: 5px;
+  }
+
+  .controlStack input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 21px;
+    height: 21px;
+    margin-top: -8px;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    box-shadow: var(--thumb-ring);
+  }
+
+  .controlStack input[type="range"]::-moz-range-track {
+    background: var(--track);
+    height: 5px;
+    border-radius: 5px;
+  }
+
+  .controlStack input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    box-shadow: var(--thumb-ring);
+  }
+}
+
+.controlStack .scan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(132px, 35%);
+  gap: 12px;
+}
+
+.controlStack .scan-row + .scan-row {
+  margin-top: 15px;
+}
+
+.controlStack .scan-row > * {
+  display: block;
+  min-width: 0;
+}
+
+.controlStack .scan-row input {
+  font-weight: 600;
+}
+
+.controlStack #scanThickness {
+  padding-inline: 7px 30px;
+}
+
+.controlStack .scan-row [data-units] {
+  padding-right: 6px;
+}
+
+.controlStack #angle {
+  padding-inline-end: 25px;
+}
+
+.controlStack .scan-segments {
+  gap: 5px;
+  align-items: stretch;
+}
+
+.controlStack .scan-segments button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.controlStack .scan-segments button[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.controlStack .scan-segments .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.2;
+}
+
+.controlStack #sideButtons.vertical .icon {
+  transform: rotate(90deg);
+}
+
+/* Secondary settings keep their current values visible in the summary. */
+.controlStack .controlBlock {
+  scroll-margin-top: 14px;
+}
+
+.controlStack .controlBlock > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 66px;
+  padding: 12px var(--control-pad);
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;
+}
+
+.controlStack .controlBlock > summary::-webkit-details-marker {
+  display: none;
+}
+
+.controlStack .controlBlock > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+}
+
+.controlStack .controlBlock[open] > summary {
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.controlStack .controlBlock[open] > summary::after {
+  transform: rotate(225deg);
+  margin-block: 4px 0;
+}
+
+.controlStack .blockLabel {
+  display: grid;
+  gap: 3px;
+  color: var(--ink);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.controlStack .blockLabel strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.controlStack .blockLabel small,
+.controlStack .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.controlStack .note {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.controlStack .note.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.controlStack .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.controlStack .controlBlock > .fields {
+  padding: var(--control-pad);
+}
+
+.controlStack .wide {
+  grid-column: 1 / -1;
+}
+
+.controlStack .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.controlStack .field :is(input, select) {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.controlStack .fields .check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.controlStack .fields input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.controlStack .option-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.controlStack .option-group .field {
+  margin-block: 4px 3px;
+}
+
+.controlStack #delete {
+  color: var(--warn);
+}
+
+@media (hover: hover) {
+  .controlStack .controlBlock > summary:hover {
+    background: var(--subtle);
+  }
+
+  .controlStack .scan-body button:not(:disabled):hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+}
+
+/* On a tablet, both measurements and the controls below fit in two columns. */
+@container scan-rail (min-width: 650px) {
+  .controlStack .scan-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+
+  .controlStack .scan-row + .scan-row {
+    margin-top: 0;
+  }
+
+  .controlStack #plotField[hidden] + .scan-measurement {
+    grid-column: 1 / -1;
+  }
+}
+
+@container scan-rail (max-width: 344px) {
+  .controlStack .scan-heading h2 .icon { display: none }
+  #holdSetup { padding: 0 5px; gap: 4px }
+  .controlStack > .panel {
+    --control-pad: 13px;
+  }
+
+  .controlStack .scan-row,
+  .controlStack .fields {
+    gap: 9px;
+  }
+
+  .controlStack .scan-segments button {
+    gap: 3px;
+    font-size: 14px;
+  }
+
+  .controlStack .scan-label > span {
+    font-size: 12px;
+  }
+
+  .controlStack .nudge {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+
+  .controlStack .fields .quantity > input {
+    padding-inline: 6px 30px;
+  }
+
+  .controlStack .fields .quantity > [data-units] {
+    padding-right: 6px;
+  }
+}
+
+@container scan-rail (max-width: 315px) {
+  /* Reserve three full tap targets for the angle and room for converted values. */
+  .controlStack .scan-row:has(#angleButtons) {
+    grid-template-columns: minmax(0, 1fr) 110px;
+  }
+}
+
+@container scan-rail (max-width: 295px) {
+  .controlStack .scan-row,
+  .controlStack .scan-row:has(#angleButtons),
+  .controlStack .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .controlStack .scan-switch input {
+    appearance: auto;
+    width: 22px;
+    height: 22px;
+  }
+
+  .controlStack .scan-switch input::before {
+    display: none;
+  }
+
+  .controlStack .scan-segments button[aria-pressed="true"] {
+    /* Reserve the outer outline for keyboard focus. */
+    border: 3px double Highlight;
+    padding: 4px 0;
+  }
+}

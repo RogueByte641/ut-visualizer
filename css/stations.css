@@ -1,0 +1,113 @@
+/* Manual station observations in the indication log. */
+#stationMap {
+  container: stations / inline-size;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.st-head, .st-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.st-head {
+  min-height: 52px;
+  padding: 12px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.st-head strong {
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.st-head::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  margin: 0 3px 4px 0;
+}
+.st-panel[open] > .st-head::after {
+  transform: rotate(225deg);
+  margin-block: 4px 0;
+}
+.st-head:focus-visible {
+  outline-offset: -4px;
+}
+.st-count {
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.st-body {
+  padding: 0 20px 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.st-caption {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.st-plot {
+  display: block;
+  width: 100%;
+  height: 223px;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: manipulation;
+}
+.st-plot text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.st-plot .st-axis {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.st-grid { stroke: var(--line); stroke-width: 1 }
+.st-zero { stroke: var(--muted); stroke-width: 1.25 }
+.st-point { fill: var(--teal); stroke: var(--surface); stroke-width: 1.5 }
+.st-ring { fill: none; stroke: var(--accent-ink); stroke-width: 2.5 }
+.st-controls { flex-wrap: wrap }
+.st-group, .st-picker {
+  min-width: 0;
+  text-overflow: ellipsis;
+  font-size: 16px;
+}
+.st-group { width: 100% }
+.st-picker { flex: 1 1 160px; max-width: 282px }
+.st-reading {
+  font-weight: 600;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.st-open {
+  color: var(--accent-ink);
+  margin-left: auto;
+}
+@container stations (max-width: 680px) {
+  .st-controls { gap: 8px }
+  .st-picker { min-width: 0; max-width: none; flex-basis: 0 }
+  .st-reading { width: 100%; order: 1 }
+  .st-body { padding: 0 12px 12px }
+  .st-head { padding-inline: 12px; gap: 7px }
+  .st-head strong { font-size: 14px }
+  .st-count { font-size: 12px }
+  .st-open { padding-inline: 8px; font-size: 14px }
+}
+@container stations (max-width: 260px) {
+  .st-picker { flex-basis: 100% }
+  .st-open { width: 100% }
+}
+@media (forced-colors: active) {
+  .st-plot text, .st-plot .st-axis { fill: CanvasText }
+  .st-grid { stroke: GrayText; stroke-dasharray: 2 5 }
+  .st-zero, .st-ring { stroke: CanvasText }
+  .st-point { fill: CanvasText; stroke: Canvas }
+}
